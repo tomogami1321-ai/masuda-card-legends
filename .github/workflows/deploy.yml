@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'masuda-pages.part*'
+      - 'index.html'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -35,6 +36,11 @@ jobs:
           mkdir _site
           unzip -q archive.zip -d _site
           test -f _site/index.html
+
+          # Prefer the latest root index.html while keeping all packaged assets.
+          if [ -f index.html ]; then
+            cp index.html _site/index.html
+          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
