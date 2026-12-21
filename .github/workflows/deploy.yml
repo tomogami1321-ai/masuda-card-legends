@@ -50,11 +50,11 @@ jobs:
             rm -f _site/VS.* _site/bgm.mp3
 
             # The game expects its audio files beside index.html.
-            find /tmp/masuda-update -type f -iname '*.mp3' -exec cp -f {} _site/ +
-            find /tmp/masuda-update -type f -iname '*.m4a' -exec cp -f {} _site/ +
-            find /tmp/masuda-update -type f -iname '*.aac' -exec cp -f {} _site/ +
-            find /tmp/masuda-update -type f -iname '*.ogg' -exec cp -f {} _site/ +
-            find /tmp/masuda-update -type f -iname '*.wav' -exec cp -f {} _site/ +
+            find /tmp/masuda-update -type f -iname '*.mp3' -exec cp -t _site/ {} +
+            find /tmp/masuda-update -type f -iname '*.m4a' -exec cp -t _site/ {} +
+            find /tmp/masuda-update -type f -iname '*.aac' -exec cp -t _site/ {} +
+            find /tmp/masuda-update -type f -iname '*.ogg' -exec cp -t _site/ {} +
+            find /tmp/masuda-update -type f -iname '*.wav' -exec cp -t _site/ {} +
           elif [ -f index.html ]; then
             cp index.html _site/index.html
           fi
