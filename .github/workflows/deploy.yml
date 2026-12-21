@@ -6,6 +6,7 @@ on:
     paths:
       - 'masuda-pages.part*'
       - 'index.html'
+      - 'うおう.zip'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -37,8 +38,20 @@ jobs:
           unzip -q archive.zip -d _site
           test -f _site/index.html
 
-          # Prefer the latest root index.html while keeping all packaged assets.
-          if [ -f index.html ]; then
+          # If the user uploads the replacement package, publish its HTML and audio.
+          if [ -f "うおう.zip" ]; then
+            mkdir -p /tmp/masuda-update
+            unzip -q "うおう.zip" -d /tmp/masuda-update
+            NEW_HTML="$(find /tmp/masuda-update -type f -name '*.html' | head -n 1)"
+            test -n "$NEW_HTML"
+            cp "$NEW_HTML" _site/index.html
+
+            # Remove old VS audio and the legacy single BGM file before copying replacements.
+            rm -f _site/VS.* _site/bgm.mp3
+
+            # The game expects its audio files beside index.html.
+            find /tmp/masuda-update -type f \\( -iname '*.mp3' -o -iname '*.m4a' -o -iname '*.aac' -o -iname '*.ogg' -o -iname '*.wav' \\) -exec cp -f {} _site/ \\;
+          elif [ -f index.html ]; then
             cp index.html _site/index.html
           fi
 
