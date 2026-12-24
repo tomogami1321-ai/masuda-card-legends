@@ -7,6 +7,9 @@ on:
       - 'masuda-pages.part*'
       - 'index.html'
       - 'うおう.zip'
+      - 'update.zip'
+      - 'update.zip.b64'
+      - 'update.zip.b64.part*'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -57,6 +60,45 @@ jobs:
             find /tmp/masuda-update -type f -iname '*.wav' -exec cp -t _site/ {} +
           elif [ -f index.html ]; then
             cp index.html _site/index.html
+          fi
+
+          # Diff overlay: only the files added/changed versus the site built
+          # above, so an update does not need the full package re-uploaded.
+          # Accepts update.zip (manual upload) or update.zip.b64 (pushed as
+          # text). A _delete.txt inside lists site-relative paths to remove.
+          UPDATE_ZIP=""
+          if [ -f update.zip ]; then
+            UPDATE_ZIP=update.zip
+          elif [ -f update.zip.b64 ]; then
+            base64 -d update.zip.b64 > /tmp/update.zip
+            UPDATE_ZIP=/tmp/update.zip
+          elif ls update.zip.b64.part* >/dev/null 2>&1; then
+            cat update.zip.b64.part* | base64 -d > /tmp/update.zip
+            UPDATE_ZIP=/tmp/update.zip
+          fi
+          if [ -n "$UPDATE_ZIP" ]; then
+            mkdir -p /tmp/masuda-diff
+            unzip -q -o "$UPDATE_ZIP" -d /tmp/masuda-diff
+            DIFF_ROOT=/tmp/masuda-diff
+            # Strip a single wrapping folder, if the zip has one.
+            if [ "$(find "$DIFF_ROOT" -mindepth 1 -maxdepth 1 | wc -l)" = "1" ] \
+               && [ -d "$(find "$DIFF_ROOT" -mindepth 1 -maxdepth 1)" ]; then
+              DIFF_ROOT="$(find "$DIFF_ROOT" -mindepth 1 -maxdepth 1)"
+            fi
+            if [ -f "$DIFF_ROOT/_delete.txt" ]; then
+              while IFS= read -r f || [ -n "$f" ]; do
+                case "$f" in ''|*..*) continue ;; esac
+                rm -f "_site/$f"
+              done < "$DIFF_ROOT/_delete.txt"
+              rm -f "$DIFF_ROOT/_delete.txt"
+            fi
+            cp -a "$DIFF_ROOT"/. _site/
+            # A differently-named game HTML becomes index.html.
+            EXTRA_HTML="$(find _site -maxdepth 1 -type f -name '*.html' ! -name 'index.html' | head -n 1)"
+            if [ -n "$EXTRA_HTML" ] && [ ! -f "$DIFF_ROOT/index.html" ]; then
+              cp "$EXTRA_HTML" _site/index.html
+              rm -f "$EXTRA_HTML"
+            fi
           fi
 
       - name: Configure GitHub Pages
