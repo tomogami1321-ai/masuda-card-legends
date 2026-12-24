@@ -6,7 +6,7 @@
 (function () {
   // Embedded use (e.g. むぎの世界 spectating) is not gated.
   if (window.top !== window.self) return;
-  var HASH = 'a11bb7cff1f7c8a03a49bbdf19f82f4d00369ff68b724e474111b3136578568f';
+  var HASH = '9664a077f4a4e4951eef5730982ccb65d3229aef7890b9d9bea6f8ff08eb86d7';
   try {
     if (localStorage.getItem('masuda_gate') === HASH) return;
   } catch (e) { /* storage unavailable: gate every visit */ }
