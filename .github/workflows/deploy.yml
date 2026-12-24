@@ -107,12 +107,15 @@ jobs:
           if [ -f gate.js ]; then
             cp gate.js _site/gate.js
             python3 - <<'PYEOF'
-          import pathlib
+          import hashlib, pathlib
           p = pathlib.Path('_site/index.html')
           html = p.read_text(encoding='utf-8')
           if 'gate.js' not in html:
               assert '<head>' in html
-              html = html.replace('<head>', '<head>\n<script src="gate.js"></script>', 1)
+          # Version query busts phone caches when the password changes
+          # (Pages serves max-age=600, so a plain gate.js can stay stale).
+          ver = hashlib.sha256(pathlib.Path('gate.js').read_bytes()).hexdigest()[:12]
+              html = html.replace('<head>', f'<head>\n<script src="gate.js?v={ver}"></script>', 1)
               p.write_text(html, encoding='utf-8')
           PYEOF
           fi
