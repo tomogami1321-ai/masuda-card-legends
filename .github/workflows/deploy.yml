@@ -10,6 +10,7 @@ on:
       - 'update.zip'
       - 'update.zip.b64'
       - 'update.zip.b64.part*'
+      - 'gate.js'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -99,6 +100,21 @@ jobs:
               cp "$EXTRA_HTML" _site/index.html
               rm -f "$EXTRA_HTML"
             fi
+          fi
+
+          # Password gate: inject gate.js into the game page. Done here so
+          # future game updates (new index.html) keep the gate automatically.
+          if [ -f gate.js ]; then
+            cp gate.js _site/gate.js
+            python3 - <<'PYEOF'
+          import pathlib
+          p = pathlib.Path('_site/index.html')
+          html = p.read_text(encoding='utf-8')
+          if 'gate.js' not in html:
+              assert '<head>' in html
+              html = html.replace('<head>', '<head>\n<script src="gate.js"></script>', 1)
+              p.write_text(html, encoding='utf-8')
+          PYEOF
           fi
 
       - name: Configure GitHub Pages
